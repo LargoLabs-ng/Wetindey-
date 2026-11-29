@@ -90,9 +90,22 @@ function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">
-              Password
-            </label>
+            <div className="mb-1 flex items-baseline justify-between gap-3">
+              <label className="block text-sm font-medium text-ink">
+                Password
+              </label>
+              {/* Carries the typed email over so they don't type it twice. */}
+              <Link
+                href={
+                  email.trim()
+                    ? `/forgot-password?email=${encodeURIComponent(email.trim())}`
+                    : "/forgot-password"
+                }
+                className="text-sm font-medium text-purple hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <input
               type="password"
               required

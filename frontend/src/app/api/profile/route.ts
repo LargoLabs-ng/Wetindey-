@@ -60,6 +60,9 @@ export async function GET() {
     // Surfaced so someone who suggested a department isn't left wondering
     // why it doesn't appear for anyone else.
     departmentPending: department?.status === "pending",
+    // Whether Profile offers "Change password" or "Set a password". Only
+    // the yes/no — the hash itself never leaves the server.
+    hasPassword: Boolean(me.passwordHash),
   });
 }
 
