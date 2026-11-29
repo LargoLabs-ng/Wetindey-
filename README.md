@@ -184,7 +184,17 @@ npm run db:migrate -- backend/migrations/0016_owner_crm_and_admin_archive.sql
 npm run db:migrate -- backend/migrations/0017_early_bird_pricing.sql
 npm run db:migrate -- backend/migrations/0018_platform_admin_rbac.sql
 npm run db:migrate -- backend/migrations/0019_ticket_price_history.sql
+npm run db:migrate -- backend/migrations/0020_event_visibility.sql
+npm run db:migrate -- backend/migrations/0021_promo_code_tiers.sql
+npm run db:migrate -- backend/migrations/0022_payment_settlement.sql
+npm run db:migrate -- backend/migrations/0023_payout_statuses.sql
+npm run db:migrate -- backend/migrations/0024_payout_management.sql
+npm run db:migrate -- backend/migrations/0025_notifications.sql
+npm run db:migrate -- backend/migrations/0026_organization_setup.sql
 ```
+
+Apply a migration to staging and check the Preview **before** production,
+and to production **before** merging the code that uses it.
 
 Every migration is written to be safe to run twice — `IF NOT EXISTS`
 throughout, `DO $$ ... EXCEPTION WHEN duplicate_object` around new enum types.
@@ -268,7 +278,20 @@ itself at the top:
 | `backend/lib/promo.ts` | Discount vs refer-to-earn: identical at checkout, opposite in the ledger |
 | `backend/lib/media.ts` | YouTube URL parsing, and `isSafeHttpUrl` — the check that `z.string().url()` is not |
 | `backend/lib/cancel-event.ts` | Split in two on purpose: telling people is urgent and reversible, moving money is neither |
+| `backend/lib/checkout-rules.ts` | Who may buy what, when: sale windows in the event's time zone, paused and sold-out tiers. Messages never reveal stock counts |
+| `backend/lib/inventory.ts` | Seat holds while a buyer pays, and what happens when a payment lands after the hold ran out (re-hold if seats remain, otherwise manual review — never oversell) |
+| `backend/lib/authz.ts` + `backend/lib/organiser-setup.ts` | Who counts as an organiser. Only OWNER memberships make an organisation "yours"; door crew are sent to the scanner until they set up to host |
+| `backend/lib/event-time.ts` | Event dates and times printed on the server go through here, on the event's clock. The server runs on UTC |
 | `src/app/globals.css` | The theming. CSS custom properties resolve where **declared**, not where used — the `.wd-night` block re-declares the compat names for that reason |
+
+### Old addresses
+
+`frontend/next.config.ts` keeps old and alternative addresses working:
+`/organizer/*` (US spelling), `/my-tickets`, `/tickets` and `/home` each send
+the visitor to the page that does that job now. `/events` (the old browse
+page) and `/organiser/dashboard` redirect from their own small pages. Event
+links — `/events/[slug]` and the short `/e/[slug]` — are permanent and must
+never change.
 
 ### Two conventions worth knowing
 
@@ -287,6 +310,10 @@ on the way in, and every render site calls `safeHttpUrl()` on the way out.
 ## What isn't built
 
 Stated plainly so nobody discovers it in production:
+
+- **No password reset.** Someone who forgets the password for an
+  email-and-password account cannot recover it themselves yet. Google
+  sign-in is unaffected.
 
 - **Payouts don't move money.** A withdrawal request queues a row for a human
   to action. There is no bank transfer integration.

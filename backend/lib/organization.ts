@@ -17,7 +17,7 @@ import { getPrimaryOrganizationId } from "@/lib/authz";
  * someone actually creates an event, which is the only point it means
  * anything.
  *
- * Since Phase 6 the event wizard sends a first-time organiser through the
+ * Since November 2026 the event wizard sends a first-time organiser through the
  * setup screen (lib/organiser-setup.ts) first, so the organisation already
  * exists with a name they chose. This remains the safety net for anything
  * that reaches the event API directly.

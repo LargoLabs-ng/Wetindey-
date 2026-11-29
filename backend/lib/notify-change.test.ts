@@ -170,3 +170,15 @@ describe("describeChanges — visibility is not news to ticket-holders", () => {
     expect(describeChanges(before, after)).toEqual([]);
   });
 });
+
+describe("describeChanges — times read on the event's clock", () => {
+  it("shows a Lagos event's new start in Lagos time, not the server's UTC", () => {
+    const before = { ...BASE, timeZone: "Africa/Lagos" };
+    // 19:00 UTC → 17:00 UTC, i.e. 8pm → 6pm in Lagos.
+    const after = { ...before, startDatetime: at("2026-12-12T17:00:00Z") };
+    const [change] = describeChanges(before, after);
+    expect(change.label).toBe("Starts");
+    expect(change.from).toMatch(/8:00|20:00/);
+    expect(change.to).toMatch(/6:00|18:00/);
+  });
+});

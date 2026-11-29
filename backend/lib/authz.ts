@@ -424,6 +424,8 @@ export type StaffedEvent = {
    * public, not from the person who set it.
    */
   dateTbd: boolean;
+  /** For showing the date on the event's own clock (lib/event-time.ts). */
+  timeZone: string;
   status: string;
   role: OrgRole;
 };
@@ -460,6 +462,7 @@ export async function getStaffedEvents(
     slug: e.slug,
     startDatetime: e.startDatetime,
     dateTbd: e.dateTbd,
+    timeZone: e.timeZone,
     status: e.status,
     role: "owner" as OrgRole,
   }));
@@ -472,6 +475,7 @@ export async function getStaffedEvents(
       slug: row.event.slug,
       startDatetime: row.event.startDatetime,
       dateTbd: row.event.dateTbd,
+      timeZone: row.event.timeZone,
       status: row.event.status,
       role: row.role as OrgRole,
     });

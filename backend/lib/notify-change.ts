@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { events, orders } from "@/db/schema";
 import { sendEventDetailsChanged } from "@/lib/email-service";
 import { appUrl } from "@/lib/app-url";
+import { formatEventTime } from "@/lib/event-time";
 
 /**
  * Telling ticket-holders when the plan changes.
@@ -39,15 +40,21 @@ export type NotifiableDetails = {
    */
   dateTbd?: boolean | null;
   venueTbd?: boolean | null;
+  /** The event's zone, so times read as they will on the night. */
+  timeZone?: string | null;
 };
 
 const NOT_SET = "not announced yet";
 
-function formatWhen(value: Date | string | null | undefined): string {
+function formatWhen(
+  value: Date | string | null | undefined,
+  timeZone: string | null | undefined
+): string {
   if (!value) return NOT_SET;
   const d = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(d.getTime())) return NOT_SET;
-  return d.toLocaleString("en-NG", {
+  // On the event's clock — this runs on the server, which is on UTC.
+  return formatEventTime(d, timeZone, {
     weekday: "short",
     day: "numeric",
     month: "long",
@@ -89,7 +96,7 @@ export function describeChanges(
   // shuffling one produces no change at all — and confirming it produces
   // exactly one, reading "not announced yet → Fri 12 December".
   const when = (d: NotifiableDetails, key: "startDatetime" | "endDatetime") =>
-    d.dateTbd ? NOT_SET : formatWhen(d[key]);
+    d.dateTbd ? NOT_SET : formatWhen(d[key], d.timeZone);
 
   const place = (d: NotifiableDetails, key: "venueName" | "venueAddress") =>
     d.venueTbd ? NOT_SET : formatText(d[key]);

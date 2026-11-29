@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatEventTime } from "@/lib/event-time";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { ArrowLeft, CalendarDays, Eye, MapPin, Pencil, QrCode, UserPlus, Users, Wallet } from "lucide-react";
@@ -54,7 +55,9 @@ export default async function EventDetailPage({
     ? await promoterSales(event.id)
     : [];
 
-  const dateLabel = new Date(event.startDatetime).toLocaleString("en-NG", {
+  // On the event's clock. This page renders on the server, which runs on
+  // UTC, so without the zone a 6pm Lagos event read "17:00" here.
+  const dateLabel = formatEventTime(event.startDatetime, event.timeZone, {
     weekday: "short",
     day: "numeric",
     month: "long",
