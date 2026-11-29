@@ -49,3 +49,55 @@ export function decideGoogleLink(input: {
   if (existing.hasPassword && !existing.emailVerified) return "allow-drop-password";
   return "allow";
 }
+
+/** Same address, ignoring capitals and stray spaces. Empty never matches. */
+export function emailsMatch(
+  a: string | null | undefined,
+  b: string | null | undefined
+): boolean {
+  const x = (a ?? "").trim().toLowerCase();
+  const y = (b ?? "").trim().toLowerCase();
+  return x !== "" && x === y;
+}
+
+/**
+ * Someone is ALREADY signed in and presses "Continue with Google".
+ *
+ * Left to itself, Auth.js attaches that Google account to whoever is signed
+ * in, whatever its email. That allowed this (found in the Google sign-in QA
+ * audit, 29 Nov 2026):
+ *
+ *   1. An impostor signs up as ada@gmail.com with a password. Nothing checks
+ *      the inbox.
+ *   2. Still signed in, they press Continue with Google with THEIR OWN
+ *      Google account. It gets attached to the ada@gmail.com account, and
+ *      the address was then marked confirmed.
+ *   3. When Ada later signs in with Google she lands in that same account,
+ *      and because it "looks confirmed" the impostor's password survives.
+ *
+ * The rule: while signed in, a Google account may only be used if it is
+ * already this account's own Google login, or Google has confirmed the SAME
+ * address as the signed-in account. Anything else is refused, and the
+ * person is told to sign out first.
+ */
+export type SignedInGoogleDecision = "continue" | "refuse";
+
+export function decideSignedInGoogle(input: {
+  signedInUserId: string;
+  signedInEmail: string;
+  googleEmail: string;
+  googleEmailVerified: boolean;
+  /** Which Wetin Dey account this exact Google login is already attached to, if any. */
+  googleLinkedToUserId: string | null;
+}): SignedInGoogleDecision {
+  // Already their own Google login: nothing new is being attached.
+  if (input.googleLinkedToUserId === input.signedInUserId) return "continue";
+  // Attached to somebody else: never switch or merge from inside a session.
+  if (input.googleLinkedToUserId) return "refuse";
+  // A new Google login may only join the account if Google confirmed the
+  // very same address.
+  if (input.googleEmailVerified && emailsMatch(input.signedInEmail, input.googleEmail)) {
+    return "continue";
+  }
+  return "refuse";
+}
