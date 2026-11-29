@@ -417,6 +417,14 @@ export default function HomePage() {
             Calabar, Nigeria
           </p>
         </div>
+        <nav aria-label="Legal" className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs sm:justify-start sm:text-sm">
+          <Link href="/privacy-policy" className="py-1 text-ink-2 hover:text-purple hover:underline">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="py-1 text-ink-2 hover:text-purple hover:underline">
+            Terms of Service
+          </Link>
+        </nav>
       </footer>
     </div>
   );
