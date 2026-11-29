@@ -7,8 +7,16 @@ import Link from "next/link";
 import { GoogleIcon } from "@/components/google-icon";
 import { WordMark } from "@/components/wordmark";
 import { safeCallbackPath } from "@/lib/safe-redirect";
+import type { AuthErrorMessage } from "@/lib/auth-errors";
 
-function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
+function LoginForm({
+  googleEnabled,
+  problem = null,
+}: {
+  googleEnabled: boolean;
+  /** A sign-in problem from the address (?error=…), already turned into words. */
+  problem?: AuthErrorMessage | null;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -69,6 +77,16 @@ function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
               : "Log in to your account."}
           </p>
         </div>
+
+        {problem && !error && (
+          <div
+            role="alert"
+            className="mb-4 rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3"
+          >
+            <p className="font-semibold text-ink">{problem.title}</p>
+            <p className="mt-0.5 text-sm text-ink-2">{problem.message}</p>
+          </div>
+        )}
 
         <form
           onSubmit={handleSubmit}
