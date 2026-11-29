@@ -67,16 +67,17 @@ describe.skipIf(!URL)("notification settings on a real database", () => {
   });
 
   it("shows each person only the sections that apply to them", async () => {
-    expect(await sectionIds("owner")).toEqual(["organiser"]);
-    expect(await sectionIds("editor")).toEqual(["organiser"]);
-    expect(await sectionIds("gate")).toEqual([]); // door staff only scan tickets
-    expect(await sectionIds("attendee")).toEqual([]);
-    expect(await sectionIds("finance")).toEqual(["admin"]);
-    expect(await sectionIds("listed")).toEqual(["admin"]);
+    // Everyone holds tickets, so everyone gets the attendee section first.
+    expect(await sectionIds("owner")).toEqual(["attendee", "organiser"]);
+    expect(await sectionIds("editor")).toEqual(["attendee", "organiser"]);
+    expect(await sectionIds("gate")).toEqual(["attendee"]); // door staff only scan tickets
+    expect(await sectionIds("attendee")).toEqual(["attendee"]);
+    expect(await sectionIds("finance")).toEqual(["attendee", "admin"]);
+    expect(await sectionIds("listed")).toEqual(["attendee", "admin"]);
   });
 
   it("shows only in-app and email, with locked switches marked and explained", async () => {
-    const [section] = await settings.settingsFor(P.owner.id, P.owner.email);
+    const section = (await settings.settingsFor(P.owner.id, P.owner.email)).find((x) => x.id === "organiser")!;
     const payouts = section.topics.find((t) => t.category === "payouts")!;
     expect(payouts.switches.map((s) => s.channel)).toEqual(["in_app", "email"]);
     expect(payouts.switches.every((s) => s.on && s.locked && s.lockedReason)).toBe(true);
@@ -90,7 +91,7 @@ describe.skipIf(!URL)("notification settings on a real database", () => {
   it("saves a change and shows it next time", async () => {
     expect(await settings.canChange(P.owner.id, P.owner.email, "sales", "email")).toBe(true);
     await prefs.setPreference(P.owner.id, "sales", "email", false);
-    const [section] = await settings.settingsFor(P.owner.id, P.owner.email);
+    const section = (await settings.settingsFor(P.owner.id, P.owner.email)).find((x) => x.id === "organiser")!;
     expect(section.topics.find((t) => t.category === "sales")!.switches[1].on).toBe(false);
   });
 
@@ -100,5 +101,27 @@ describe.skipIf(!URL)("notification settings on a real database", () => {
     expect(await settings.canChange(P.owner.id, P.owner.email, "admin_actions", "email")).toBe(false);
     expect(await settings.canChange(P.attendee.id, P.attendee.email, "sales", "email")).toBe(false);
     expect(await settings.canChange(P.finance.id, P.finance.email, "admin_actions", "email")).toBe(true);
+  });
+
+  it("gives every attendee their own switches, with emails that always go left out", async () => {
+    const [attendee] = await settings.settingsFor(P.attendee.id, P.attendee.email);
+    expect(attendee.topics.map((t) => t.category)).toEqual([
+      "tickets",
+      "event_changes",
+      "reminders",
+      "announcements",
+      "discovery",
+    ]);
+    const tickets = attendee.topics.find((t) => t.category === "tickets")!;
+    expect(tickets.switches.map((s) => [s.channel, s.locked])).toEqual([["in_app", true]]);
+    const discovery = attendee.topics.find((t) => t.category === "discovery")!;
+    expect(discovery.switches.map((s) => [s.label, s.on])).toEqual([
+      ["Daily round-up in the app", true],
+      ["Monday email (9 AM)", false],
+    ]);
+    expect(await settings.canChange(P.attendee.id, P.attendee.email, "discovery", "email")).toBe(true);
+    expect(await settings.canChange(P.attendee.id, P.attendee.email, "reminders", "email")).toBe(true);
+    // No switch is shown for change emails, so none may be changed.
+    expect(await settings.canChange(P.attendee.id, P.attendee.email, "event_changes", "email")).toBe(false);
   });
 });

@@ -19,8 +19,8 @@ export const maxDuration = 60;
  * ?task=worker            claim and send whatever is due (the default)
  * ?task=daily             reconciliation sweep, clean-up, health check, then
  *                         a worker pass
- * ?task=discovery-daily   Phase 3
- * ?task=discovery-weekly  Phase 3
+ * ?task=discovery-daily   new-event bundle now (it also runs with daily)
+ * ?task=discovery-weekly  same; on Mondays it queues the 9 AM email
  *
  * Answers 200 whenever it ran, even with nothing to do, so QStash doesn't
  * retry a healthy call. An error status means it genuinely couldn't run, so

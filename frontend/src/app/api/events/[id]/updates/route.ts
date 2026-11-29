@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { eventUpdates } from "@/db/schema";
 import { requireEventCapability } from "@/lib/authz";
+import { recordEventUpdate } from "@/lib/notifications/attendee";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -40,5 +41,15 @@ export async function POST(request: NextRequest, context: RouteContext) {
     .values({ eventId: id, authorId: access.userId, body: parsed.data.body })
     .returning();
 
-  return NextResponse.json({ id: created.id }, { status: 201 });
+  // Ticket holders hear about it in their bell (and by email if they
+  // switched that on) — up to 3 updates per event a day. A later one still
+  // shows on the event page; it just doesn't ping anyone. Never fails the post.
+  let notified = false;
+  try {
+    notified = (await recordEventUpdate(id, created.id)).notified;
+  } catch (error) {
+    console.error(`Update notice failed for event ${id}:`, error);
+  }
+
+  return NextResponse.json({ id: created.id, notified }, { status: 201 });
 }

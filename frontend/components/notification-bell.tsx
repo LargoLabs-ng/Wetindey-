@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
 
 /**
- * The bell in the dashboard and admin headers.
+ * The bell in every signed-in header: the dashboard, admin, and the
+ * attendee pages (home, Discover, event pages, My events) through AccountNav.
  *
  * Phone first: on a phone the panel opens full width just under the header;
  * on wider screens it's a dropdown beside the bell. It checks the unread
@@ -45,7 +46,7 @@ export function safeInternalUrl(url: string | null): string | null {
 
 const POLL_MS = 60_000;
 
-export function NotificationBell({ tone = "dark" }: { tone?: "dark" | "light" }) {
+export function NotificationBell({ tone = "dark" }: { tone?: "dark" | "light" | "glass" }) {
   const router = useRouter();
   const [enabled, setEnabled] = useState(false);
   const [unread, setUnread] = useState(0);
@@ -158,7 +159,12 @@ export function NotificationBell({ tone = "dark" }: { tone?: "dark" | "light" })
 
   if (!enabled) return null;
 
-  const dark = tone === "dark";
+  const toneClass =
+    tone === "dark"
+      ? "h-10 w-10 text-on-dark-2 hover:bg-surface hover:text-on-dark"
+      : tone === "glass"
+        ? "h-9 w-9 bg-black/45 text-white backdrop-blur hover:bg-black/60"
+        : "h-10 w-10 text-ink-2 hover:bg-cream-2 hover:text-ink";
   const label = unread > 0 ? `Notifications, ${unread} unread` : "Notifications";
 
   return (
@@ -178,9 +184,7 @@ export function NotificationBell({ tone = "dark" }: { tone?: "dark" | "light" })
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
-          dark ? "text-on-dark-2 hover:bg-surface hover:text-on-dark" : "text-ink-2 hover:bg-cream-2 hover:text-ink"
-        }`}
+        className={`relative flex items-center justify-center rounded-full transition-colors ${toneClass}`}
       >
         <Bell className="h-5 w-5" aria-hidden="true" />
         {unread > 0 && (
@@ -219,7 +223,7 @@ export function NotificationBell({ tone = "dark" }: { tone?: "dark" | "light" })
             {!error && items === null && <p className="px-4 py-6 text-sm text-ink-2">Loading…</p>}
             {!error && items?.length === 0 && (
               <p className="px-4 py-8 text-center text-sm text-ink-2">
-                Nothing yet. New sales, payouts and alerts will show up here.
+                Nothing yet. Your tickets, reminders and event news will show up here.
               </p>
             )}
             {items && items.length > 0 && (

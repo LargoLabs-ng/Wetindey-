@@ -4,6 +4,8 @@ import { events, orders } from "@/db/schema";
 import { sendEventDetailsChanged } from "@/lib/email-service";
 import { appUrl } from "@/lib/app-url";
 import { formatEventTime } from "@/lib/event-time";
+import { createHash } from "node:crypto";
+import { recordEventChanged } from "@/lib/notifications/attendee";
 
 /**
  * Telling ticket-holders when the plan changes.
@@ -170,6 +172,19 @@ export async function notifyDetailsChanged(
     // Drafts have no buyers by definition, and a cancelled event has already
     // had its own, much louder, email.
     if (event.status !== "published") return result;
+
+    // The bell entry for ticket holders (notifications/attendee.ts). Keyed by
+    // what changed, so saving the same change twice doesn't ping twice.
+    // Never allowed to stop the emails below.
+    try {
+      const version = createHash("sha256")
+        .update(changes.map((c) => `${c.label}|${c.to}`).join("\n"))
+        .digest("hex")
+        .slice(0, 16);
+      await recordEventChanged(db, eventId, changes, version);
+    } catch (error) {
+      console.error(`Change notice (bell) failed for event ${eventId}:`, error);
+    }
 
     const paid = await db
       .select({ email: orders.email })

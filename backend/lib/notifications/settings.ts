@@ -2,8 +2,8 @@
  * The notification settings page: which switches a person sees, in plain words.
  *
  * Only topics the system actually sends today are shown, so no switch does
- * nothing. Attendee topics (reminders, new events near you, announcements)
- * join in Phase 3, and push switches in Phase 4.
+ * nothing. Everyone sees "Your tickets and events" (Phase 3); organisers and
+ * admins also see their own sections. Push switches arrive in Phase 4.
  */
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -30,11 +30,53 @@ type TopicCopy = {
   channelLabel?: Partial<Record<ShownChannel, string>>;
   /** Why a locked switch can't be turned off. */
   lockedReason?: string;
+  /**
+   * Only these channels get a switch. For tickets and event changes the
+   * emails are sent outside this system and always go, so a switch for them
+   * would do nothing.
+   */
+  channels?: ShownChannel[];
 };
 
-type SectionId = "organiser" | "admin";
+type SectionId = "attendee" | "organiser" | "admin";
 
 const SECTIONS: Record<SectionId, { title: string; topics: TopicCopy[] }> = {
+  attendee: {
+    title: "Your tickets and events",
+    topics: [
+      {
+        category: "tickets",
+        title: "Your tickets",
+        description: "When your tickets or RSVP are confirmed. Your ticket email always comes too.",
+        channels: ["in_app"],
+        lockedReason: "Always on: these are your tickets.",
+      },
+      {
+        category: "event_changes",
+        title: "Changes and cancellations",
+        description:
+          "When an event you have tickets for changes its date, time or venue, or is cancelled. We always email you about these too.",
+        channels: ["in_app"],
+        lockedReason: "Always on, so you never miss a change.",
+      },
+      {
+        category: "reminders",
+        title: "Event reminders",
+        description: "A reminder the day before an event you have tickets for.",
+      },
+      {
+        category: "announcements",
+        title: "Organiser updates",
+        description: "When the organiser of an event you have tickets for posts an update.",
+      },
+      {
+        category: "discovery",
+        title: "New events",
+        description: "New events on Wetin Dey, your school's first.",
+        channelLabel: { in_app: "Daily round-up in the app", email: "Monday email (9 AM)" },
+      },
+    ],
+  },
   organiser: {
     title: "Your events",
     topics: [
@@ -138,7 +180,7 @@ export async function settingsFor(userId: string, email: string | null | undefin
   ]);
   const mine = overrides.get(userId);
 
-  const ids: SectionId[] = [];
+  const ids: SectionId[] = ["attendee"];
   if (organiser) ids.push("organiser");
   if (admin) ids.push("admin");
 
@@ -149,7 +191,7 @@ export async function settingsFor(userId: string, email: string | null | undefin
       category: topic.category,
       title: topic.title,
       description: topic.description,
-      switches: SHOWN_CHANNELS.map((channel) => {
+      switches: (topic.channels ?? SHOWN_CHANNELS).map((channel) => {
         const locked = DEFAULTS[topic.category][channel].locked === true;
         return {
           channel,
@@ -173,5 +215,7 @@ export async function canChange(
   if (!(SHOWN_CHANNELS as readonly string[]).includes(channel)) return false;
   if (DEFAULTS[category][channel].locked) return false;
   const sections = await settingsFor(userId, email);
-  return sections.some((s) => s.topics.some((t) => t.category === category));
+  return sections.some((s) =>
+    s.topics.some((t) => t.category === category && t.switches.some((sw) => sw.channel === channel))
+  );
 }
