@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import { WordMark } from "@/components/wordmark";
 import { AccountNav } from "@/components/account-nav";
 import { OrganisingStrip } from "@/components/organising-strip";
+import { SchoolPrompt } from "@/components/school-prompt";
 import {
   EventFeature,
   EventRail,
@@ -295,6 +296,7 @@ export default function HomePage() {
             day when nothing is published, and "Nothing dey here yet" must
             not be the whole of their home page. */}
         <OrganisingStrip />
+        <SchoolPrompt />
 
         {events === null ? (
           <p className="pt-12 text-ink-3">Loading what&apos;s on…</p>

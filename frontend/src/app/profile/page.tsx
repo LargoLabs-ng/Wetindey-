@@ -64,6 +64,14 @@ export default function ProfilePage() {
       .finally(() => setLoading(false));
   }, [status]);
 
+  // The page fills in after loading, so a link to #where-you-study (from
+  // the home page's "Pick your school" card) has nothing to jump to on
+  // arrival. Jump once the section exists.
+  useEffect(() => {
+    if (loading || window.location.hash !== "#where-you-study") return;
+    document.getElementById("where-you-study")?.scrollIntoView({ block: "start" });
+  }, [loading]);
+
   async function save(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -194,7 +202,8 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-line bg-card p-5 sm:p-6">
+            {/* Target of the home page's "Pick your school" card. */}
+            <div id="where-you-study" className="scroll-mt-6 rounded-2xl border border-line bg-card p-5 sm:p-6">
               <h2 className="text-lg font-extrabold tracking-[-0.02em] text-ink">
                 Where you study
               </h2>
