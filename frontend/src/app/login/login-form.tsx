@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { GoogleIcon } from "@/components/google-icon";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { WordMark } from "@/components/wordmark";
 import { safeCallbackPath } from "@/lib/safe-redirect";
 import type { AuthErrorMessage } from "@/lib/auth-errors";
@@ -149,14 +149,10 @@ function LoginForm({
                 <div className="flex-1 h-px bg-line" />
               </div>
 
-              <button
-                type="button"
-                onClick={() => signIn("google", { callbackUrl: destination })}
+              <GoogleSignInButton
+                callbackUrl={destination}
                 className="w-full flex items-center justify-center gap-2 rounded-lg border border-line py-2.5 font-semibold text-ink hover:bg-cream-2 transition-colors"
-              >
-                <GoogleIcon />
-                Continue with Google
-              </button>
+              />
             </>
           )}
         </form>

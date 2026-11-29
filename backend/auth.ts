@@ -10,6 +10,7 @@ import { markEmailVerified } from "@/lib/buyer-account";
 import { decideGoogleLink, decideSignedInGoogle, emailsMatch } from "@/lib/account-linking";
 import { GOOGLE_OTHER_ACCOUNT } from "@/lib/auth-errors";
 import { generateUniqueSlug } from "@/lib/slug";
+import { fillEmptyNames, namesFromGoogle } from "@/lib/google-profile";
 
 const googleConfigured = Boolean(
   process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET
@@ -109,6 +110,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         emailsMatch(user.email, typeof profile.email === "string" ? profile.email : null)
       ) {
         await markEmailVerified(user.id);
+        // Google sign-ups never see our sign-up form, so take their first
+        // and last name from Google — only into boxes that are still empty.
+        const names = namesFromGoogle(profile);
+        if (names) await fillEmptyNames(user.id, names);
       }
     },
   },
