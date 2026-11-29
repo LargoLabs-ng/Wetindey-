@@ -168,3 +168,111 @@ export async function eventTeam(eventId: string, capability: Capability): Promis
   }
   return [...people.values()];
 }
+
+/** Someone holding tickets: an account, or (for an old guest order) just an email. */
+export type Holder = { userId: string | null; email: string; firstName: string | null };
+
+export const LIVE_TICKETS = ["valid", "checked_in"] as const;
+
+/**
+ * Everyone holding tickets for an event, one row per person, a page at a time.
+ *
+ * "Holding" means the BUYER of a paid order (free RSVPs are paid orders at
+ * ₦0) that still has at least one ticket in `ticketStatuses`. Never a friend
+ * named as an attendee on someone else's order: their ticket reaches them
+ * through the buyer, as with tickets today.
+ *
+ * Whose account an order belongs to follows the rule on My events
+ * (api/tickets/mine): the order's buyer account; or, for an older guest
+ * order with no buyer, the account with that email — but only once the
+ * account has confirmed the address. A guest buyer with no such account is
+ * still returned, with an email and no account, so emails can reach them.
+ *
+ * Paged by a stable key (the account id, or "guest:<email>"), so a big
+ * audience is handled a page per run and a re-run skips nobody.
+ */
+export async function ticketHolders(
+  eventId: string,
+  ticketStatuses: readonly string[],
+  cursor: string | null,
+  pageSize: number
+): Promise<{ holders: Holder[]; nextCursor: string | null }> {
+  const statuses = sql.join(
+    ticketStatuses.map((s) => sql`${s}`),
+    sql`, `
+  );
+  const rows = (await db.execute(sql`
+    WITH owners AS (
+      SELECT
+        coalesce(o.buyer_id, va.id) AS user_id,
+        coalesce(bu.email, va.email, o.email) AS email,
+        coalesce(bu.first_name, va.first_name) AS first_name
+      FROM orders o
+      LEFT JOIN users bu ON bu.id = o.buyer_id
+      LEFT JOIN users va
+        ON o.buyer_id IS NULL
+       AND va.email_verified IS NOT NULL
+       AND lower(trim(va.email)) = lower(trim(o.email))
+      WHERE o.event_id = ${eventId}
+        AND o.status = 'paid'
+        AND EXISTS (
+          SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.status IN (${statuses})
+        )
+    ),
+    people AS (
+      SELECT DISTINCT ON (k)
+        coalesce(user_id::text, 'guest:' || lower(trim(email))) AS k,
+        user_id, trim(email) AS email, first_name
+      FROM owners
+      WHERE user_id IS NOT NULL OR coalesce(trim(email), '') <> ''
+      ORDER BY k, user_id NULLS LAST
+    )
+    SELECT k, user_id, email, first_name FROM people
+    WHERE ${cursor}::text IS NULL OR k > ${cursor}::text
+    ORDER BY k
+    LIMIT ${pageSize + 1}`)) as unknown as Array<{
+    k: string;
+    user_id: string | null;
+    email: string;
+    first_name: string | null;
+  }>;
+
+  const page = rows.slice(0, pageSize);
+  return {
+    holders: page.map((r) => ({ userId: r.user_id, email: r.email, firstName: r.first_name })),
+    nextCursor: rows.length > pageSize ? page[page.length - 1].k : null,
+  };
+}
+
+/** How many people hold tickets for an event (for the reminder email check). */
+export async function countTicketHolders(eventId: string): Promise<number> {
+  let total = 0;
+  let cursor: string | null = null;
+  // Counted with the same rule as the list, so the two can never disagree.
+  do {
+    const { holders, nextCursor } = await ticketHolders(eventId, LIVE_TICKETS, cursor, 2000);
+    total += holders.length;
+    cursor = nextCursor;
+  } while (cursor);
+  return total;
+}
+
+/**
+ * The account an order belongs to, by the same rule as ticketHolders():
+ * its buyer, or the confirmed account with that email for an old guest order.
+ */
+export async function orderOwner(orderId: string): Promise<Holder | null> {
+  const [row] = (await db.execute(sql`
+    SELECT coalesce(o.buyer_id, va.id) AS user_id,
+           coalesce(bu.email, va.email, o.email) AS email,
+           coalesce(bu.first_name, va.first_name) AS first_name
+    FROM orders o
+    LEFT JOIN users bu ON bu.id = o.buyer_id
+    LEFT JOIN users va
+      ON o.buyer_id IS NULL
+     AND va.email_verified IS NOT NULL
+     AND lower(trim(va.email)) = lower(trim(o.email))
+    WHERE o.id = ${orderId}
+    LIMIT 1`)) as unknown as Array<{ user_id: string | null; email: string; first_name: string | null }>;
+  return row ? { userId: row.user_id, email: row.email, firstName: row.first_name } : null;
+}

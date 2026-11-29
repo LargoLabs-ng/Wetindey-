@@ -146,12 +146,6 @@ export function NotificationSettings() {
         </section>
       ))}
 
-      <section>
-        <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-3">Your tickets</h2>
-        <div className="rounded-2xl border border-line bg-card p-4 text-sm text-ink-2">
-          Ticket and order emails always reach you. Choices for reminders and new events near you are coming soon.
-        </div>
-      </section>
     </div>
   );
 }

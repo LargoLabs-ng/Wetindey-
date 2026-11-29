@@ -6,6 +6,9 @@ vi.mock("./worker", () => ({ runWorker }));
 vi.mock("./sweep", () => ({ runReconciliationSweep: sweep }));
 vi.mock("./maintenance", () => ({ cleanUpOldNotifications: vi.fn(async () => ({})) }));
 vi.mock("./health", () => ({ checkNotificationHealth: vi.fn(async () => ({ unhealthy: false })) }));
+const scheduleReminders = vi.fn(async () => ({ checked: 0, recorded: 0, withEmail: 0 }));
+const recordDiscovery = vi.fn(async () => ({ listed: 0, bundled: 0 }));
+vi.mock("./attendee", () => ({ scheduleReminders, recordDiscovery }));
 
 const { runNotificationTask } = await import("./tasks");
 
@@ -34,9 +37,22 @@ describe("runNotificationTask", () => {
     expect(runWorker).toHaveBeenCalledOnce();
   });
 
-  it("leaves discovery for Phase 3", async () => {
+  it("checks reminders on every run, and new events only on the daily ones", async () => {
     process.env.NOTIFICATIONS_ENABLED = "true";
-    expect(await runNotificationTask("discovery-weekly")).toMatchObject({ skipped: expect.stringContaining("Phase 3") });
-    expect(runWorker).not.toHaveBeenCalled();
+    await runNotificationTask("worker");
+    expect(scheduleReminders).toHaveBeenCalledOnce();
+    expect(recordDiscovery).not.toHaveBeenCalled();
+    await runNotificationTask("daily");
+    expect(recordDiscovery).toHaveBeenCalledOnce();
+    await runNotificationTask("discovery-weekly");
+    expect(recordDiscovery).toHaveBeenCalledTimes(2);
+  });
+
+  it("still runs the worker when a scheduling step fails", async () => {
+    process.env.NOTIFICATIONS_ENABLED = "true";
+    scheduleReminders.mockRejectedValueOnce(new Error("boom"));
+    const result = await runNotificationTask("worker");
+    expect(result).toMatchObject({ reminders: { error: "boom" } });
+    expect(runWorker).toHaveBeenCalledOnce();
   });
 });

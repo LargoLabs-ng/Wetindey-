@@ -32,6 +32,7 @@ import { registerHandler, type EventRow, type HandlerResult, type Recipient } fr
 import {
   adminsWithPermission,
   eventTeam,
+  orderOwner,
   organizationOwners,
   superAdmins,
   type Person,
@@ -102,12 +103,36 @@ function salesHandler(kind: "sale" | "rsvp") {
       const what = order.lines.map((l) => `${l.count} × ${l.name}`).join(", ");
       const body = kind === "sale" ? `${what} · ${naira(order.subtotal)}` : what;
       const team = await eventTeam(order.eventId, "finance:view");
-      return inAppOnly(team, "sales", {
+      const result = inAppOnly(team, "sales", {
         title: `${kind === "sale" ? "New sale" : "New RSVP"} · ${order.eventTitle}`,
         body,
         url: `/dashboard/events/${order.eventId}`,
         data: { orderId, eventId: order.eventId },
       });
+
+      // The buyer too: "your tickets are ready", in the bell only. Their
+      // ticket email already goes out on its own (ticket-email.ts). An
+      // organiser buying their own ticket gets the sale notice, which comes
+      // first; one bell entry per person per order.
+      const owner = await orderOwner(orderId);
+      if (owner?.userId && !team.some((p) => p.userId === owner.userId)) {
+        const count = order.lines.reduce((n, l) => n + l.count, 0);
+        result.recipients.push({
+          userId: owner.userId,
+          email: owner.email,
+          category: "tickets",
+          inApp: {
+            title:
+              kind === "sale"
+                ? `Your ${count === 1 ? "ticket is" : "tickets are"} ready · ${order.eventTitle}`
+                : `You're in · ${order.eventTitle}`,
+            body: `${what}. Your QR ${count === 1 ? "code is" : "codes are"} on My events and in your email.`,
+            url: "/my-events",
+            data: { orderId, eventId: order.eventId },
+          },
+        });
+      }
+      return result;
     },
   };
 }

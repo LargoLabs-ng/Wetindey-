@@ -36,6 +36,7 @@ import {
   startOfLagosDay,
 } from "./config";
 import { fanOutPage } from "./fanout";
+import { registerAttendeeHandlers } from "./attendee";
 import { registerDigestHandlers } from "./digests";
 import { registerBuiltInHandlers } from "./handlers";
 import { getHandler, type EventRow } from "./registry";
@@ -424,6 +425,7 @@ export async function runWorker(
 
   registerBuiltInHandlers();
   registerDigestHandlers();
+  registerAttendeeHandlers();
   summary.exhaustedClaims = await failExhaustedClaims();
 
   while (timeLeft()) {

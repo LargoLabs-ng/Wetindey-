@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { NotificationBell } from "@/components/notification-bell";
 
 /**
  * The account links every attendee-side page shares: home, Discover, event
@@ -13,7 +14,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
  *
  * Everyone:   Discover (except on Discover itself).
  * Signed out: Sign in, Sign up, Host an event.
- * Signed in:  My events, Profile, Sign out, and one organiser link —
+ * Signed in:  the notification bell (always visible, phone included),
+ *             My events, Profile, Sign out, and one organiser link —
  *             "Organiser mode" for people who already run or work on an
  *             event, "Host an event" for everyone else. Gate crew get
  *             "Door check-in" plus a separate "Host an event" link.
@@ -118,6 +120,10 @@ export function AccountNav({
 
   return (
     <div ref={wrapper} className="relative flex items-center gap-2">
+      {/* The bell sits outside the menu on every screen size: a reminder
+          for tomorrow's event shouldn't be two taps away. */}
+      {signedIn && <NotificationBell tone={glass ? "glass" : "light"} />}
+
       {/* ── sm and up: inline ─────────────────────────────────────── */}
       <nav aria-label="Account" className="hidden items-center gap-2 sm:flex">
         <ThemeToggle variant={glass ? "glass" : "default"} className="mr-1" />

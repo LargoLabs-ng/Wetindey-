@@ -98,7 +98,7 @@ export function NotificationList() {
       {error && <p className="mb-3 text-sm text-coral">{error}</p>}
       {items.length === 0 ? (
         <p className="rounded-2xl border border-line bg-card px-5 py-10 text-center text-ink-2">
-          Nothing yet. New sales, payouts and alerts will show up here.
+          Nothing yet. Your tickets, reminders and event news will show up here.
         </p>
       ) : (
         <ul className="overflow-hidden rounded-2xl border border-line bg-card">

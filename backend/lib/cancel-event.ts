@@ -13,6 +13,7 @@ import {
 } from "@/lib/monnify";
 import { paystackFeeFromStoredResponse } from "@/lib/paystack";
 import { updateMonnifyRefundStatus } from "@/lib/finalize-order";
+import { recordEvent } from "@/lib/notifications/outbox";
 
 /**
  * Calling off an event.
@@ -157,6 +158,14 @@ export async function cancelEvent(
       )
     )
     .returning({ id: tickets.id });
+
+  // Ticket holders' bell (notifications/attendee.ts). The emails below go
+  // out exactly as before; this never stops them.
+  try {
+    await recordEvent(db, { type: "event.cancelled", key: [eventId], payload: { eventId, reason } });
+  } catch (error) {
+    console.error(`Cancellation notice (bell) failed for event ${eventId}:`, error);
+  }
 
   // One email per buyer, not per ticket: somebody who bought five tickets
   // for their friends gets told once.
