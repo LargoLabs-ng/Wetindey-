@@ -10,10 +10,10 @@ type RouteContext = { params: Promise<{ id: string }> };
 /**
  * GET /api/events/:id/registration-fields
  *
- * Public, deliberately. These are the questions on a public checkout form —
- * anyone who can reach the buy button can already see them by clicking it.
- * Gating this would mean the checkout page needed a session to render, which
- * is exactly the guest checkout we went out of our way to keep.
+ * Public, deliberately. These are the questions on the checkout form, and
+ * they say nothing private — "matric number", "T-shirt size". Buying needs
+ * an account, but reading the questions doesn't: the event page loads them
+ * before the visitor signs in, so a gate here would only break that page.
  */
 export async function GET(_request: NextRequest, context: RouteContext) {
   const { id } = await context.params;

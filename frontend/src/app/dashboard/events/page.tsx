@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatEventTime } from "@/lib/event-time";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { events } from "@/db/schema";
@@ -64,7 +65,7 @@ export default async function EventsPage() {
               <div className="min-w-0">
                 <p className="truncate font-semibold text-on-dark">{event.title}</p>
                 <p className="truncate text-sm text-on-dark-2">
-                  {new Date(event.startDatetime).toLocaleDateString("en-NG", {
+                  {formatEventTime(event.startDatetime, event.timeZone, {
                     day: "numeric",
                     month: "short",
                     year: "numeric",

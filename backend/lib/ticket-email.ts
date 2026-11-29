@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { formatEventTime } from "@/lib/event-time";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { orders } from "@/db/schema";
@@ -60,13 +61,15 @@ export async function sendTicketsForOrder(
     attendeeEmail: order.email || "",
     attendeeFirstName: (order.email || "").split("@")[0] || "Customer",
     eventTitle: order.event.title,
-    eventDate: start.toLocaleDateString("en-NG", {
+    // On the event's clock, not the server's (UTC): before this, a 6pm
+    // Lagos event was emailed to buyers as starting at 5pm.
+    eventDate: formatEventTime(start, order.event.timeZone, {
       weekday: "short",
       year: "numeric",
       month: "short",
       day: "numeric",
     }),
-    eventTime: start.toLocaleTimeString("en-NG", {
+    eventTime: formatEventTime(start, order.event.timeZone, {
       hour: "2-digit",
       minute: "2-digit",
     }),

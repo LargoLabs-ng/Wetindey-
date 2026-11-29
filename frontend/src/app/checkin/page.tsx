@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatEventTime } from "@/lib/event-time";
 import { CalendarDays, QrCode } from "lucide-react";
 import { getSessionUserId, getStaffedEvents } from "@/lib/authz";
 import { can } from "@/lib/permissions";
@@ -50,7 +51,7 @@ export default async function CheckInEventPicker() {
                   <p className="font-semibold text-on-dark">{event.title}</p>
                   <p className="mt-1 flex items-center gap-1.5 text-sm text-on-dark-2">
                     <CalendarDays className="h-4 w-4 shrink-0 text-on-dark-3" />
-                    {new Date(event.startDatetime).toLocaleDateString("en-NG", {
+                    {formatEventTime(event.startDatetime, event.timeZone, {
                       weekday: "short",
                       day: "numeric",
                       month: "long",

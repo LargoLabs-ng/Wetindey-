@@ -9,9 +9,10 @@ import { ThemeToggle } from "@/components/theme-toggle";
 /**
  * Lost your ticket email.
  *
- * No account needed, because most buyers are guests — requiring one here
- * would mean telling a student who has already paid that they have to
- * register before they can get in. The email itself is the proof.
+ * No account needed. Buying has needed an account since November 2026, but
+ * tickets bought before that were bought as a guest, with only an email —
+ * requiring an account here would tell somebody who has already paid that
+ * they must register before they can get in. The email itself is the proof.
  */
 export default function RecoverTicketsPage() {
   const [email, setEmail] = useState("");

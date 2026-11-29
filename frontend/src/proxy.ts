@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 
-// Protects everything under /dashboard — staff only, never attendees
-// (attendees never authenticate in this product; see README decision #2).
+// Sends signed-out visitors to sign in before /dashboard (organisers and
+// their team) and /checkin (the door scanner). Being signed in is not enough
+// on its own: each page then checks what this person may do there.
+//
+// Buying a ticket also needs an account (since November 2026), but that is
+// enforced by the event page and the orders API, not here — event pages
+// themselves stay public.
 export default auth((req) => {
   const isLoggedIn = !!req.auth;
   const path = req.nextUrl.pathname;

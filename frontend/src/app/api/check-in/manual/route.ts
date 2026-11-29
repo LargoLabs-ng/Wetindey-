@@ -4,6 +4,10 @@ import { requireEventCapability } from '@/lib/authz';
 import { db } from '@/db';
 import { tickets, checkIns } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
+import { formatEventTime } from '@/lib/event-time';
+
+// "7:42 pm" — how the time reads to the person on the door.
+const DOOR_TIME = { hour: 'numeric', minute: '2-digit' } as const;
 
 /**
  * POST /api/check-in/manual
@@ -40,6 +44,9 @@ export async function POST(request: NextRequest) {
     // Find and verify ticket
     const ticket = await db.query.tickets.findFirst({
       where: and(eq(tickets.id, ticketId), eq(tickets.eventId, eventId)),
+      // Only the zone, for "already checked in at 7:42pm" on the door's
+      // clock. The server runs on UTC.
+      with: { event: { columns: { timeZone: true } } },
     });
 
     if (!ticket) {
@@ -58,7 +65,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         status: 'already_checked_in',
-        message: `Already checked in at ${checkIn?.checkedInAt ? new Date(checkIn.checkedInAt).toLocaleTimeString() : 'unknown time'}`,
+        message: `Already checked in at ${checkIn?.checkedInAt ? formatEventTime(checkIn.checkedInAt, ticket.event?.timeZone, DOOR_TIME) : 'unknown time'}`,
         attendeeName: ticket.attendeeName,
         ticketType: 'Standard',
       });
@@ -98,7 +105,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         status: 'already_checked_in',
         message: existing?.checkedInAt
-          ? `Already checked in at ${new Date(existing.checkedInAt).toLocaleTimeString()}`
+          ? `Already checked in at ${formatEventTime(existing.checkedInAt, ticket.event?.timeZone, DOOR_TIME)}`
           : 'Already checked in a moment ago',
         attendeeName: ticket.attendeeName,
         checkedInAt: existing?.checkedInAt,

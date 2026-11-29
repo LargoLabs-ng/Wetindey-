@@ -1,4 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
+import { formatEventTime } from "@/lib/event-time";
 import { randomUUID } from "node:crypto";
 import { db } from "@/db";
 import { events, orders, payments, refunds, tickets } from "@/db/schema";
@@ -182,7 +183,7 @@ export async function cancelEvent(
       const sent = await sendEventCancelled({
         to: email,
         eventTitle: event.title,
-        eventDate: new Date(event.startDatetime).toLocaleDateString("en-NG", {
+        eventDate: formatEventTime(event.startDatetime, event.timeZone, {
           weekday: "long",
           day: "numeric",
           month: "long",
