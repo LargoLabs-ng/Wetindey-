@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { Check } from "lucide-react";
 import { WordMark } from "@/components/wordmark";
+import { PasswordSection } from "./password-section";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   CampusPicker,
@@ -31,6 +32,7 @@ export default function ProfilePage() {
   const [campus, setCampus] = useState<CampusSelection>(EMPTY_CAMPUS_SELECTION);
   const [universityName, setUniversityName] = useState<string | null>(null);
   const [departmentPending, setDepartmentPending] = useState(false);
+  const [hasPassword, setHasPassword] = useState(true);
 
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -50,6 +52,7 @@ export default function ProfilePage() {
         setEmail(me.email ?? "");
         setUniversityName(me.universityName ?? null);
         setDepartmentPending(!!me.departmentPending);
+        setHasPassword(me.hasPassword !== false);
         setCampus({
           universityId: me.universityId ?? "",
           campusId: me.campusId ?? "",
@@ -243,6 +246,17 @@ export default function ProfilePage() {
               )}
             </div>
           </form>
+        )}
+
+        {/* Its own form, outside the profile one: its button saves only
+            the password, and forms can't sit inside each other. */}
+        {!loading && status === "authenticated" && (
+          <PasswordSection
+            hasPassword={hasPassword}
+            email={email}
+            field={field}
+            label={label}
+          />
         )}
       </main>
     </div>

@@ -281,6 +281,7 @@ itself at the top:
 | `backend/lib/checkout-rules.ts` | Who may buy what, when: sale windows in the event's time zone, paused and sold-out tiers. Messages never reveal stock counts |
 | `backend/lib/inventory.ts` | Seat holds while a buyer pays, and what happens when a payment lands after the hold ran out (re-hold if seats remain, otherwise manual review — never oversell) |
 | `backend/lib/authz.ts` + `backend/lib/organiser-setup.ts` | Who counts as an organiser. Only OWNER memberships make an organisation "yours"; door crew are sent to the scanner until they set up to host |
+| `backend/lib/password-reset.ts` | Reset links with no table: signed, one hour, and single-use because they carry a fingerprint of the current password |
 | `backend/lib/event-time.ts` | Event dates and times printed on the server go through here, on the event's clock. The server runs on UTC |
 | `src/app/globals.css` | The theming. CSS custom properties resolve where **declared**, not where used — the `.wd-night` block re-declares the compat names for that reason |
 
@@ -311,9 +312,10 @@ on the way in, and every render site calls `safeHttpUrl()` on the way out.
 
 Stated plainly so nobody discovers it in production:
 
-- **No password reset.** Someone who forgets the password for an
-  email-and-password account cannot recover it themselves yet. Google
-  sign-in is unaffected.
+- **A password reset doesn't sign out other devices.** Sessions are signed
+  cookies that last up to 30 days, and nothing checks them against the
+  database. Signing everyone out after a reset needs a small migration (a
+  "password changed at" column) and a check on each request.
 
 - **Payouts don't move money.** A withdrawal request queues a row for a human
   to action. There is no bank transfer integration.
