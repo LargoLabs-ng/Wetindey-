@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bullets, LEGAL_CONTACT_EMAIL, LegalPage, ToConfirm, type LegalSection } from "@/components/legal-page";
+import { Bullets, LEGAL_CONTACT_EMAIL, LegalPage, type LegalSection } from "@/components/legal-page";
 
 export const metadata: Metadata = {
   title: "Privacy Policy · Wetin Dey",
@@ -34,7 +34,7 @@ const sections: LegalSection[] = [
           Labs Ltd. We decide how the information described here is used, so we are responsible for it.
         </p>
         <p>
-          Registered address: <ToConfirm>full registered address of Largo Labs Ltd</ToConfirm>. Contact: {mail}.
+          Registered address: 22 Chief Ita Nyong Crescent, Ekorinim, Calabar, Nigeria. Contact: {mail}.
         </p>
       </>
     ),
@@ -215,8 +215,9 @@ const sections: LegalSection[] = [
           </li>
         </Bullets>
         <p>
-          Some of these companies store or process information on servers outside Nigeria.{" "}
-          <ToConfirm>the server regions used for Vercel and Neon, and the safeguards relied on for transfers out of Nigeria</ToConfirm>
+          Our website, database and uploaded images are hosted in the United States (US East region), so your
+          information is stored outside Nigeria. Some of the other companies above may also process it outside
+          Nigeria.
         </p>
 
         <p>
@@ -256,9 +257,8 @@ const sections: LegalSection[] = [
         <Bullets>
           <li>Your account information is kept while your account exists.</li>
           <li>
-            Orders, tickets, payments, refunds and payouts are financial records. We keep them as long as needed for
-            accounting, tax and resolving disputes, even after an account closes.{" "}
-            <ToConfirm>how many years financial records are kept</ToConfirm>
+            Orders, tickets, payments, refunds and payouts are financial records. We keep them for 6 years, even
+            after an account closes, for accounting, tax and resolving disputes.
           </li>
           <li>Read in-app notifications are deleted after 180 days; email and push delivery logs after 90 days.</li>
           <li>Event conversation messages that are taken down are kept (hidden) so reports can be reviewed.</li>
@@ -321,8 +321,8 @@ const sections: LegalSection[] = [
     title: "Age",
     body: (
       <p>
-        Wetin Dey is built for university communities and is not meant for children. You must be at least{" "}
-        <ToConfirm>minimum age</ToConfirm> to create an account. If you believe a child has given us information,
+        Wetin Dey is built for university communities and is not meant for children. You must be at least 18
+        to create an account. If you believe a child has given us information,
         contact us and we will delete it.
       </p>
     ),
@@ -342,7 +342,7 @@ const sections: LegalSection[] = [
     title: "Contact us",
     body: (
       <p>
-        Largo Labs Ltd, Calabar, Nigeria. Email {mail}.
+        Largo Labs Ltd, 22 Chief Ita Nyong Crescent, Ekorinim, Calabar, Nigeria. Email {mail}.
       </p>
     ),
   },

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bullets, LEGAL_CONTACT_EMAIL, LegalPage, ToConfirm, type LegalSection } from "@/components/legal-page";
+import { Bullets, LEGAL_CONTACT_EMAIL, LegalPage, type LegalSection } from "@/components/legal-page";
 
 export const metadata: Metadata = {
   title: "Terms of Service · Wetin Dey",
@@ -62,7 +62,7 @@ const sections: LegalSection[] = [
           <li>Give accurate information and keep it up to date. Use your own email address — your tickets are sent there.</li>
           <li>You must confirm your email address before buying a ticket.</li>
           <li>Keep your password private. You are responsible for what happens in your account. Tell us straight away if you think someone else has used it.</li>
-          <li>You must be at least <ToConfirm>minimum age</ToConfirm> to create an account.</li>
+          <li>You must be at least 18 to create an account.</li>
         </Bullets>
       </>
     ),
@@ -80,9 +80,7 @@ const sections: LegalSection[] = [
           <li>Ticket sales can have start and end times, set by the organiser in the event&apos;s time zone. Tickets can&apos;t be bought outside those times or once a ticket type is sold out.</li>
           <li>Free events still need an account; your RSVP works like a free ticket.</li>
           <li>Each ticket has a QR code that is checked at the door. A ticket can be scanned in once. Keep your QR code private — whoever presents it first may be let in.</li>
-          <li>
-            Transfers and resale: <ToConfirm>whether tickets may be transferred or resold, and on what terms</ToConfirm>
-          </li>
+          <li>Tickets can&apos;t currently be transferred to someone else or resold.</li>
           <li>
             If a payment succeeds after your hold ran out and the tickets are no longer available, we don&apos;t
             over-sell the event: the order is held for review by our team, and we will contact you about it.
@@ -98,7 +96,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           <strong>Refunds are decided and issued by the event&apos;s organiser.</strong> To ask for a refund,
-          contact the organiser. <ToConfirm>whether tickets can be refunded when a buyer simply changes their mind, and whether organisers must publish a refund policy</ToConfirm>
+          contact the organiser. Tickets are not refunded just because you change your mind.
         </p>
         <p>When an organiser refunds a ticket for an event that is still going ahead:</p>
         <Bullets>
@@ -111,8 +109,9 @@ const sections: LegalSection[] = [
           on Paystack and your bank.
         </p>
         <p>
-          If you can&apos;t reach an organiser about a refund you are owed, email us at {mail} and we will try to
-          help. <ToConfirm>what Wetin Dey will do if an organiser does not pay a refund that is owed</ToConfirm>
+          Wetin Dey is not responsible for paying refunds that an organiser owes. If an organiser doesn&apos;t pay
+          a refund they owe you, that is for you and the organiser to sort out. You can still tell us at {mail} —
+          an organiser who doesn&apos;t honour their refunds may have their account suspended (section 8).
         </p>
       </>
     ),
@@ -130,8 +129,9 @@ const sections: LegalSection[] = [
           <li>Paystack&apos;s payment processing fee is not returned.</li>
         </Bullets>
         <p>
-          <strong>If an event&apos;s date, time or venue changes,</strong> ticket holders are told by email.{" "}
-          <ToConfirm>whether ticket holders are entitled to a refund when an event is postponed or moved</ToConfirm>
+          <strong>If an event&apos;s date, time or venue changes,</strong> ticket holders are told by email. Your
+          ticket stays valid for the new date, time or venue. A change like this does not by itself entitle you to
+          a refund.
         </p>
       </>
     ),
@@ -171,7 +171,7 @@ const sections: LegalSection[] = [
           <li>Make sure your bank details are correct. We are not responsible for money sent to wrong details you provided.</li>
           <li>We may delay or decline a payout request we have reason to believe is mistaken or fraudulent. We email you when a request is approved, paid, declined or fails.</li>
           <li>If you change your payout account, we email you so you know.</li>
-          <li><ToConfirm>how long a payout takes after approval, and any minimum payout amount</ToConfirm></li>
+          <li>Approved payouts are paid within 3 business days. There is no minimum payout amount.</li>
         </Bullets>
 
         <p><strong>Promoters</strong></p>
@@ -236,8 +236,8 @@ const sections: LegalSection[] = [
           <li>Information on event pages is provided by organisers. We don&apos;t check every detail.</li>
           <li>
             To the extent the law allows, we are not liable for indirect losses (such as travel costs or lost
-            earnings), and our total liability to you is limited to{" "}
-            <ToConfirm>liability cap, for example the fees you paid us in the last 12 months</ToConfirm>.
+            earnings), and our total liability to you is limited to the total amount you paid through Wetin Dey in
+            the 12 months before the problem happened.
           </li>
           <li>Nothing in these terms limits rights you have under Nigerian consumer protection law that can&apos;t be limited.</li>
         </Bullets>
@@ -250,8 +250,9 @@ const sections: LegalSection[] = [
     body: (
       <p>
         These terms are governed by the laws of the Federal Republic of Nigeria. If you have a problem, please
-        contact us first at {mail} — most issues can be sorted out quickly.{" "}
-        <ToConfirm>how unresolved disputes are handled (for example mediation, then the courts of a named state)</ToConfirm>
+        contact us first at {mail} — most issues can be sorted out quickly. If we can&apos;t resolve it
+        together, we will first try mediation. If mediation doesn&apos;t resolve it, the dispute will be decided
+        by the courts of Nigeria.
       </p>
     ),
   },
@@ -269,7 +270,7 @@ const sections: LegalSection[] = [
   {
     id: "contact",
     title: "Contact us",
-    body: <p>Largo Labs Ltd, Calabar, Nigeria. Email {mail}.</p>,
+    body: <p>Largo Labs Ltd, 22 Chief Ita Nyong Crescent, Ekorinim, Calabar, Nigeria. Email {mail}.</p>,
   },
 ];
 
